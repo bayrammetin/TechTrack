@@ -1,0 +1,284 @@
+@model TechTrack.Models.ReportsDashboardViewModel
+@{
+    ViewData["Title"] = "Raporlar (5 PostgreSQL View)";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="badge badge-primary-custom mb-1">
+            <i class="bi bi-eye-fill"></i> Canlı PostgreSQL Görünümleri (5 VIEW)
+        </span>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Raporlar & Veritabanı Görünümleri</h2>
+        <p class="mb-0 small" style="color: var(--text-secondary);">
+            Her sekme doğrudan PostgreSQL üzerinde tanımlı ilgili <code>VIEW</code> nesnesini aktif rol (<code>@Model.ActiveRole</code>) ile canlı sorgular.
+        </p>
+    </div>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4" id="viewTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#tab-active" type="button">
+            1. vw_active_tickets <span class="badge bg-light text-dark ms-1">@Model.ActiveTickets.Count</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#tab-workload" type="button">
+            2. vw_technician_workload <span class="badge bg-light text-dark ms-1">@Model.TechnicianWorkloads.Count</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#tab-history" type="button">
+            3. vw_device_fault_history <span class="badge bg-light text-dark ms-1">@Model.DeviceFaultHistories.Count</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#tab-revenue" type="button">
+            4. vw_monthly_revenue
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold rounded-3" data-bs-toggle="pill" data-bs-target="#tab-masked" type="button">
+            5. vw_masked_customer_tickets <span class="badge bg-warning text-dark ms-1">Maskeli</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    @* ── VIEW 1: vw_active_tickets ── *@
+    <div class="tab-pane fade show active" id="tab-active">
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white d-flex justify-content-between align-items-center" style="border-color: var(--surface-color) !important;">
+                <div>
+                    <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">SELECT * FROM vw_active_tickets;</h6>
+                    <small class="text-muted">Açık / devam eden arızalar, cihaz, kategori, garanti ve teknisyen bilgisiyle.</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Ticket</th>
+                            <th>Başlık</th>
+                            <th>Cihaz & Kategori</th>
+                            <th>Garanti (UDF)</th>
+                            <th>Müşteri</th>
+                            <th>Teknisyen</th>
+                            <th class="pe-4">Durum / Öncelik</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.ActiveTickets)
+                        {
+                            var st = TicketStatuses.GetMeta(row.Status);
+                            var pr = PriorityHelper.GetMeta(row.Priority);
+                            <tr>
+                                <td class="ps-4 font-monospace fw-bold" style="color: var(--primary-color);">#@row.TicketId</td>
+                                <td class="fw-semibold small">@row.Title</td>
+                                <td class="small">
+                                    <div class="fw-semibold">@row.DeviceName</div>
+                                    <div class="text-muted font-monospace">@row.SerialNumber &bull; @row.CategoryName</div>
+                                </td>
+                                <td>
+                                    @if (row.IsUnderWarranty)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Garantili</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Garanti Dışı</span>
+                                    }
+                                </td>
+                                <td class="small">@row.CustomerName</td>
+                                <td class="small">@row.TechnicianName</td>
+                                <td class="pe-4">
+                                    <span class="badge border @st.BadgeClass me-1">@st.Label</span>
+                                    <span class="badge border @pr.BadgeClass">@pr.Label</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* ── VIEW 2: vw_technician_workload ── *@
+    <div class="tab-pane fade" id="tab-workload">
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white" style="border-color: var(--surface-color) !important;">
+                <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">SELECT * FROM vw_technician_workload;</h6>
+                <small class="text-muted">Teknisyen bazında aktif, tamamlanan, iptal ve toplam iş sayıları (GROUP BY).</small>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Teknisyen</th>
+                            <th>Uzmanlık</th>
+                            <th class="text-center">Aktif İş</th>
+                            <th class="text-center">Tamamlanan</th>
+                            <th class="text-center">İptal</th>
+                            <th class="pe-4 text-center">Toplam İş</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.TechnicianWorkloads)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold small">@row.TechnicianName</td>
+                                <td class="small text-muted">@row.Specialty</td>
+                                <td class="text-center"><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">@row.ActiveTickets</span></td>
+                                <td class="text-center"><span class="badge bg-success-subtle text-success border border-success-subtle">@row.CompletedTickets</span></td>
+                                <td class="text-center"><span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">@row.CancelledTickets</span></td>
+                                <td class="pe-4 text-center fw-bold font-monospace">@row.TotalTickets</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* ── VIEW 3: vw_device_fault_history ── *@
+    <div class="tab-pane fade" id="tab-history">
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white" style="border-color: var(--surface-color) !important;">
+                <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">SELECT * FROM vw_device_fault_history;</h6>
+                <small class="text-muted">Cihaz bazında toplam arıza sayısı, son arıza tarihi ve toplam tamir maliyeti.</small>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Cihaz</th>
+                            <th>Kategori & Müşteri</th>
+                            <th>Garanti</th>
+                            <th class="text-center">Toplam Arıza</th>
+                            <th>Son Arıza Tarihi</th>
+                            <th class="pe-4 text-end">Toplam Tamir Maliyeti</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.DeviceFaultHistories)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold small">@row.DeviceName</div>
+                                    <div class="font-monospace small text-muted">@row.SerialNumber</div>
+                                </td>
+                                <td class="small">@row.CategoryName &bull; @row.CustomerName</td>
+                                <td>
+                                    @if (row.IsUnderWarranty)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Garantili</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Garanti Dışı</span>
+                                    }
+                                </td>
+                                <td class="text-center fw-bold font-monospace">@row.TotalFaults</td>
+                                <td class="small font-monospace text-muted">@(row.LastFaultDate.HasValue ? row.LastFaultDate.Value.ToString("dd.MM.yyyy HH:mm") : "Kayıt Yok")</td>
+                                <td class="pe-4 text-end fw-bold font-monospace">@row.TotalRepairCost.ToString("N2") TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* ── VIEW 4: vw_monthly_revenue ── *@
+    <div class="tab-pane fade" id="tab-revenue">
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white" style="border-color: var(--surface-color) !important;">
+                <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">SELECT * FROM vw_monthly_revenue;</h6>
+                <small class="text-muted">Aylık tamamlanan arıza sayısı, garanti kapsamlı işlem adedi ve gelir özeti.</small>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MonthlyRevenueError))
+            {
+                <div class="p-4">
+                    <div class="alert alert-warning border-0 bg-warning-subtle text-warning-emphasis mb-0">
+                        <i class="bi bi-shield-lock-fill me-2"></i>
+                        <strong>En Az Yetki (Least Privilege) Koruması:</strong> @Model.MonthlyRevenueError
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="modern-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Dönem (Ay)</th>
+                                <th class="text-center">Tamamlanan Arıza</th>
+                                <th class="text-center">Garanti Kapsamlı</th>
+                                <th class="text-end">Toplam Faturalanan</th>
+                                <th class="text-end">Tahsil Edilen</th>
+                                <th class="pe-4 text-end">Bekleyen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.MonthlyRevenues)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold font-monospace">@row.RevenueMonth</td>
+                                    <td class="text-center fw-bold">@row.CompletedTickets</td>
+                                    <td class="text-center"><span class="badge bg-success-subtle text-success">@row.WarrantyCoveredCount</span></td>
+                                    <td class="text-end font-monospace fw-bold">@row.TotalBilledAmount.ToString("N2") TL</td>
+                                    <td class="text-end font-monospace text-success fw-bold">@row.CollectedRevenue.ToString("N2") TL</td>
+                                    <td class="pe-4 text-end font-monospace text-warning-emphasis fw-bold">@row.PendingRevenue.ToString("N2") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ── VIEW 5: vw_masked_customer_tickets ── *@
+    <div class="tab-pane fade" id="tab-masked">
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-color: var(--surface-color) !important;">
+                <div>
+                    <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">SELECT * FROM vw_masked_customer_tickets;</h6>
+                    <small class="text-muted">Müşteri telefon ve e-postaları PostgreSQL <code>fn_mask_contact()</code> UDF'i ile maskelenerek sunulur.</small>
+                </div>
+                <span class="badge bg-warning text-dark"><i class="bi bi-lock-fill me-1"></i> KVKK / Maskeli Görünüm</span>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Ticket</th>
+                            <th>Arıza & Cihaz</th>
+                            <th>Müşteri</th>
+                            <th>Maskeli E-posta (UDF)</th>
+                            <th>Maskeli Telefon (UDF)</th>
+                            <th class="pe-4">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.MaskedCustomerTickets)
+                        {
+                            var st = TicketStatuses.GetMeta(row.Status);
+                            <tr>
+                                <td class="ps-4 font-monospace fw-bold" style="color: var(--primary-color);">#@row.TicketId</td>
+                                <td class="small">
+                                    <div class="fw-semibold">@row.Title</div>
+                                    <div class="text-muted">@row.DeviceName</div>
+                                </td>
+                                <td class="small fw-semibold">@row.CustomerName</td>
+                                <td class="font-monospace small text-warning-emphasis"><i class="bi bi-lock-fill me-1"></i>@row.MaskedEmail</td>
+                                <td class="font-monospace small text-warning-emphasis"><i class="bi bi-lock-fill me-1"></i>@row.MaskedPhone</td>
+                                <td class="pe-4"><span class="badge border @st.BadgeClass">@st.Label</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

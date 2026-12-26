@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: techtrack_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: techtrack_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - techtrack_pgdata:/var/lib/postgresql/data
+      - ./database/01_schema_and_constraints.sql:/docker-entrypoint-initdb.d/01_schema_and_constraints.sql:ro
+      - ./database/02_seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql:ro
+      - ./database/03_views_procedures_functions.sql:/docker-entrypoint-initdb.d/03_views_procedures_functions.sql:ro
+      - ./database/04_roles_and_masking.sql:/docker-entrypoint-initdb.d/04_roles_and_masking.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d techtrack_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: techtrack_web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PostgresConnection: Host=postgres;Port=5432;Database=techtrack_db;Username=postgres;Password=postgres
+    ports:
+      - "5196:8080"
+
+volumes:
+  techtrack_pgdata:

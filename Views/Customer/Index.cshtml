@@ -1,0 +1,131 @@
+@model TechTrack.Models.CustomersPageViewModel
+@{
+    ViewData["Title"] = "Müşteriler & Yetki Testi";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="badge badge-primary-custom mb-1">
+            <i class="bi bi-people-fill"></i> Müşteri Kayıtları & Veri Maskeleme Testi
+        </span>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Müşteri Yönetimi</h2>
+        <p class="mb-0 small" style="color: var(--text-secondary);">
+            <code>role_admin</code> ve <code>role_support</code> müşterileri yönetebilir; <code>role_technician</code> için <code>customers</code> tablosuna doğrudan erişim PostgreSQL seviyesinde engellenmiştir.
+        </p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.PermissionError))
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-shield-fill-exclamation fs-2 text-danger"></i>
+            <div>
+                <h5 class="fw-bold mb-1">Canlı PostgreSQL Yetki Engeli Doğrulandı!</h5>
+                <p class="mb-2 small font-monospace">@Model.PermissionError</p>
+                <p class="mb-0 small">
+                    <strong>Least Privilege (En Az Yetki):</strong> <code>role_technician</code> rolü <code>customers</code> tablosunu doğrudan sorgulayamaz (<code>REVOKE ALL ON TABLE customers FROM role_technician</code>). Müşteri iletişim bilgilerini aşağıda yalnızca <code>vw_masked_customer_tickets</code> üzerinden maskeli olarak görebilir.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modern-card">
+        <div class="p-3.5 px-4 border-bottom bg-white" style="border-color: var(--surface-color) !important;">
+            <h6 class="fw-bold mb-0 font-monospace" style="color: var(--primary-color);">
+                <i class="bi bi-lock-fill text-warning me-2"></i>Teknisyen İçin İzinli Görünüm: vw_masked_customer_tickets
+            </h6>
+        </div>
+        <div class="table-responsive">
+            <table class="modern-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Ticket</th>
+                        <th>Müşteri</th>
+                        <th>Maskeli E-posta</th>
+                        <th>Maskeli Telefon</th>
+                        <th class="pe-4">Cihaz</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.MaskedFallback)
+                    {
+                        <tr>
+                            <td class="ps-4 font-monospace fw-bold">#@m.TicketId</td>
+                            <td class="fw-semibold small">@m.CustomerName</td>
+                            <td class="font-monospace small text-warning-emphasis"><i class="bi bi-lock-fill me-1"></i>@m.MaskedEmail</td>
+                            <td class="font-monospace small text-warning-emphasis"><i class="bi bi-lock-fill me-1"></i>@m.MaskedPhone</td>
+                            <td class="pe-4 small">@m.DeviceName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-8">
+            <div class="modern-card">
+                <div class="p-3.5 px-4 border-bottom bg-white d-flex justify-content-between align-items-center" style="border-color: var(--surface-color) !important;">
+                    <h6 class="fw-bold mb-0">Kayıtlı Müşteriler (Maskesiz - <code>@Model.ActiveRole</code>)</h6>
+                    <span class="badge badge-surface-custom">@Model.Customers.Count Müşteri</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="modern-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">No</th>
+                                <th>Ad Soyad</th>
+                                <th>E-posta</th>
+                                <th>Telefon</th>
+                                <th class="pe-4">Adres</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Customers)
+                            {
+                                <tr>
+                                    <td class="ps-4 font-monospace fw-bold" style="color: var(--primary-color);">#@c.Id</td>
+                                    <td class="fw-semibold small">@c.FullName</td>
+                                    <td class="font-monospace small">@c.Email</td>
+                                    <td class="font-monospace small">@c.Phone</td>
+                                    <td class="pe-4 small text-muted">@c.Address</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="modern-card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-person-plus-fill me-2" style="color: var(--primary-color);"></i>Yeni Müşteri Ekle</h6>
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Ad Soyad</label>
+                        <input name="FullName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">E-posta (UNIQUE)</label>
+                        <input name="Email" type="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Telefon</label>
+                        <input name="Phone" class="form-control font-monospace" placeholder="05321234567" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Adres</label>
+                        <input name="Address" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg"></i> Müşteriyi Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+}

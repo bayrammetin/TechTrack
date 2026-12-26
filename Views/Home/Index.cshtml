@@ -1,0 +1,189 @@
+@{
+    ViewData["Title"] = "Genel Bakış & Kontrol Paneli";
+    var activeRole = ViewBag.ActiveRole as string ?? DbRoles.Admin;
+    var recentTickets = ViewBag.RecentTickets as List<FaultTicketItem> ?? new();
+    var recentDevices = ViewBag.RecentDevices as List<DeviceItem> ?? new();
+}
+
+@* ── Hero Banner ── *@
+<div class="hero-banner">
+    <div class="row align-items-center">
+        <div class="col-12 col-lg-8">
+            <span class="badge px-3 py-1.5 mb-3 text-uppercase font-monospace"
+                  style="background-color: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 0.75rem;">
+                <i class="bi bi-database-fill-check me-1"></i> PostgreSQL 3NF &bull; 7 Tablo &bull; 5 View &bull; 2 SP &bull; 2 UDF
+            </span>
+            <h1 class="fw-bold display-6 mb-2 text-white">
+                TechTrack Cihaz Bilgi & Arıza Kayıt Sistemi
+            </h1>
+            <p class="text-white text-opacity-85 mb-4 lead fs-6">
+                Cihaz envanterini yönetin, <code>fn_is_under_warranty</code> ile garanti durumunu anlık denetleyin, <code>sp_create_fault_ticket</code> ve <code>sp_complete_ticket</code> prosedürleriyle arıza ve fatura akışını yönetin.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Ticket" asp-action="Create" class="btn btn-warning px-4 py-2.5 fw-bold shadow-sm">
+                    <i class="bi bi-exclamation-diamond-fill"></i> Yeni Arıza Kaydı Aç
+                </a>
+                <a asp-controller="Device" asp-action="Create" class="btn btn-device-add px-4 py-2.5">
+                    <i class="bi bi-plus-circle"></i> Yeni Cihaz Ekle
+                </a>
+                <a asp-controller="Reports" asp-action="Index" class="btn px-4 py-2.5 text-white border"
+                   style="background-color: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35) !important;">
+                    <i class="bi bi-bar-chart-line-fill"></i> 5 View Raporları
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ── Canlı KPI Kartları ── *@
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h5 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: var(--text-primary);">
+        <i class="bi bi-speedometer2" style="color: var(--primary-color);"></i> Canlı Veritabanı Metrikleri
+    </h5>
+    <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace">
+        <i class="bi bi-database-check me-1"></i> PostgreSQL Aktif Rol: @activeRole
+    </span>
+</div>
+
+@await Component.InvokeAsync("StatsSummary")
+
+@* ── Son Arıza Kayıtları & Son Cihazlar ── *@
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="modern-card h-100 d-flex flex-column">
+            <div class="p-3.5 px-4 border-bottom bg-white d-flex align-items-center justify-content-between" style="border-color: var(--surface-color) !important;">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle p-2 d-flex align-items-center justify-content-center"
+                         style="width: 32px; height: 32px; background-color: var(--warning-subtle); color: #B45309;">
+                        <i class="bi bi-tools fs-6"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: var(--text-primary);">Son Arıza Kayıtları</h6>
+                        @if (activeRole == DbRoles.Technician)
+                        {
+                            <small class="text-warning-emphasis fw-semibold"><i class="bi bi-lock-fill"></i> vw_masked_customer_tickets (Maskeli)</small>
+                        }
+                    </div>
+                </div>
+                <a asp-controller="Ticket" asp-action="Index" class="btn btn-sm btn-outline-primary py-1 px-2.5">
+                    Tümünü Gör <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="table-responsive flex-grow-1">
+                @if (recentTickets.Any())
+                {
+                    <table class="modern-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">No</th>
+                                <th>Başlık & Cihaz</th>
+                                <th>Müşteri İletişim</th>
+                                <th>Durum</th>
+                                <th class="pe-4 text-end">Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in recentTickets)
+                            {
+                                var st = TicketStatuses.GetMeta(ticket.Status);
+                                <tr>
+                                    <td class="ps-4 font-monospace fw-bold small" style="color: var(--primary-color);">#@ticket.Id</td>
+                                    <td>
+                                        <div class="fw-semibold small" style="color: var(--text-primary);">@ticket.Title</div>
+                                        <div class="small" style="font-size: 0.74rem; color: var(--text-muted);">
+                                            @ticket.DeviceName
+                                            @if (ticket.IsUnderWarranty)
+                                            {
+                                                <span class="text-success fw-semibold ms-1"><i class="bi bi-shield-check"></i> Garantili</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-medium">@ticket.CustomerName</div>
+                                        <div class="font-monospace" style="font-size: 0.73rem; color: @(ticket.IsMasked ? "#B45309" : "var(--text-muted)");">
+                                            @if (ticket.IsMasked)
+                                            {
+                                                <i class="bi bi-lock-fill me-1"></i>
+                                            }
+                                            @ticket.CustomerPhone
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge border @st.BadgeClass">
+                                            <i class="bi @st.Icon"></i> @st.Label
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <a asp-controller="Ticket" asp-action="Details" asp-route-id="@ticket.Id"
+                                           class="btn btn-sm btn-outline-primary py-1 px-2">
+                                            İncele
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center p-4 text-muted">Henüz arıza kaydı bulunmuyor.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="modern-card h-100 d-flex flex-column">
+            <div class="p-3.5 px-4 border-bottom bg-white d-flex align-items-center justify-content-between" style="border-color: var(--surface-color) !important;">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle p-2 d-flex align-items-center justify-content-center"
+                         style="width: 32px; height: 32px; background-color: var(--primary-subtle); color: var(--primary-color);">
+                        <i class="bi bi-pc-display-horizontal fs-6"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0" style="color: var(--text-primary);">Kayıtlı Donanımlar & Garanti</h6>
+                </div>
+                <a asp-controller="Device" asp-action="Index" class="btn btn-sm btn-outline-primary py-1 px-2.5">
+                    Envanter <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="p-3 flex-grow-1">
+                @if (recentDevices.Any())
+                {
+                    <div class="d-flex flex-column gap-2.5">
+                        @foreach (var device in recentDevices)
+                        {
+                            <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2"
+                                 style="background-color: #F8FAFB; border-color: var(--surface-color) !important;">
+                                <div>
+                                    <div class="fw-bold small" style="color: var(--text-primary);">@device.FullDeviceName</div>
+                                    <div class="small font-monospace" style="color: var(--text-secondary);">SN: @device.SerialNumber</div>
+                                    <small style="color: var(--text-muted);">@device.CategoryName &bull; @device.CustomerName</small>
+                                </div>
+                                <div class="text-end">
+                                    @if (device.IsUnderWarranty)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-shield-check"></i> Garantili
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            <i class="bi bi-shield-x"></i> Garanti Dışı
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center p-4 text-muted">Henüz kayıtlı cihaz bulunmuyor.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

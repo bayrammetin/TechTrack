@@ -1,0 +1,203 @@
+@model TechTrack.Models.TicketDetailViewModel
+@{
+    ViewData["Title"] = $"Arıza Kaydı #{Model.Ticket.Id}";
+    var t = Model.Ticket;
+    var st = TicketStatuses.GetMeta(t.Status);
+    var pr = PriorityHelper.GetMeta(t.Priority);
+    var isActiveTicket = t.Status is "ACIK" or "INCELENIYOR" or "PARCA_BEKLIYOR";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-1" style="color: var(--primary-color);">
+            <i class="bi bi-arrow-left"></i> Arıza Listesine Dön
+        </a>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">
+            Arıza <span class="font-monospace" style="color: var(--primary-color);">#@t.Id</span> &mdash; @t.Title
+        </h2>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-outline-primary">
+            <i class="bi bi-pencil-square"></i> Düzenle
+        </a>
+        @if (isActiveTicket)
+        {
+            <form asp-action="Complete" asp-route-id="@t.Id" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="technicianId" value="@t.TechnicianId" />
+                <button type="submit" class="btn btn-success fw-bold shadow-sm">
+                    <i class="bi bi-check2-circle"></i> Arızayı Tamamla & Fatura Kes (sp_complete_ticket)
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4 align-items-start">
+    @* ── Sol: Arıza Özeti + Tamir Logları + Log Ekleme Formu ── *@
+    <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+        <div class="modern-card p-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge border @st.BadgeClass"><i class="bi @st.Icon"></i> @st.Label</span>
+                <span class="badge border @pr.BadgeClass"><i class="bi @pr.Icon"></i> @pr.Label</span>
+                @if (t.IsUnderWarranty)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-shield-fill-check"></i> Garanti Kapsamında (0 TL Fatura)
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                        <i class="bi bi-shield-x"></i> Garanti Dışı (Ücretli Servis)
+                    </span>
+                }
+            </div>
+
+            <p class="mb-3" style="color: var(--text-secondary);">@t.Description</p>
+
+            <div class="row g-3 small pt-3 border-top" style="border-color: var(--surface-color) !important;">
+                <div class="col-md-4">
+                    <div class="text-muted">CİHAZ</div>
+                    <div class="fw-bold">@t.DeviceName</div>
+                    <div class="font-monospace text-muted">@t.SerialNumber</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">MÜŞTERİ @(t.IsMasked ? "(MASKELİ)" : "")</div>
+                    <div class="fw-bold">@t.CustomerName</div>
+                    <div class="font-monospace" style="color: @(t.IsMasked ? "#B45309" : "var(--text-secondary)");">
+                        @if (t.IsMasked) { <i class="bi bi-lock-fill me-1"></i> }@t.CustomerPhone
+                    </div>
+                    <div class="font-monospace" style="color: @(t.IsMasked ? "#B45309" : "var(--text-secondary)");">
+                        @if (t.IsMasked) { <i class="bi bi-lock-fill me-1"></i> }@t.CustomerEmail
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">TEKNİSYEN & TARİHLER</div>
+                    <div class="fw-bold">@t.TechnicianName</div>
+                    <div class="text-muted">Açılış: @t.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                    @if (t.ClosedAt.HasValue)
+                    {
+                        <div class="text-success fw-semibold">Kapanış: @t.ClosedAt.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ── Tamir Logları Listesi ── *@
+        <div class="modern-card">
+            <div class="p-3.5 px-4 border-bottom bg-white d-flex align-items-center justify-content-between" style="border-color: var(--surface-color) !important;">
+                <h6 class="fw-bold mb-0"><i class="bi bi-wrench-adjustable me-2" style="color: var(--primary-color);"></i>Tamir Logları (repair_logs)</h6>
+                <span class="badge badge-primary-custom">Toplam Maliyet: @t.TotalRepairCost.ToString("N2") TL</span>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Tarih</th>
+                            <th>Teknisyen</th>
+                            <th>Yapılan İşlem</th>
+                            <th>Parça</th>
+                            <th class="pe-4 text-end">Maliyet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.RepairLogs)
+                        {
+                            <tr>
+                                <td class="ps-4 small font-monospace text-muted">@log.LoggedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="small fw-semibold">@log.TechnicianName</td>
+                                <td class="small">@log.ActionTaken</td>
+                                <td class="small text-muted">@(log.PartUsed ?? "-")</td>
+                                <td class="pe-4 text-end font-monospace fw-bold">@log.Cost.ToString("N2") TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* ── Yeni Tamir Logu Ekleme Formu ── *@
+        <div class="modern-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill me-2" style="color: var(--primary-color);"></i>Yeni Tamir Logu Ekle</h6>
+            <form asp-action="AddLog" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TicketId" value="@t.Id" />
+                <div class="row g-3">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold">Teknisyen</label>
+                        <select name="TechnicianId" class="form-select">
+                            <option value="">-- Sistem / Genel --</option>
+                            @foreach (var tech in Model.Technicians)
+                            {
+                                <option value="@tech.Id" selected="@(tech.Id == t.TechnicianId)">@tech.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold">Kullanılan Parça</label>
+                        <input name="PartUsed" class="form-control" placeholder="Örn: Ekran Paneli" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small fw-semibold">Maliyet (TL)</label>
+                        <input name="Cost" type="number" step="0.01" min="0" value="0" class="form-control font-monospace" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Yapılan İşlem</label>
+                        <input name="ActionTaken" class="form-control" placeholder="Örn: Anakart güç entegresi değiştirildi ve test edildi." required />
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-lg"></i> Logu Kaydet
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* ── Sağ: Ödeme / Fatura Kartı ── *@
+    <div class="col-12 col-lg-4">
+        <div class="modern-card p-4">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-receipt-cutoff" style="color: var(--primary-color);"></i> Fatura & Ödeme (payments)
+            </h6>
+
+            @if (Model.Payment != null)
+            {
+                <div class="p-3 rounded-3 border mb-3" style="background-color: #F8FAFB; border-color: var(--surface-color) !important;">
+                    <div class="small text-muted">FATURA TUTARI</div>
+                    <div class="fs-3 fw-bold font-monospace" style="color: var(--primary-color);">
+                        @Model.Payment.TotalAmount.ToString("N2") TL
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge @(Model.Payment.PaymentStatus == "ODENDI" || Model.Payment.PaymentStatus == "GARANTI_KAPSAMINDA" ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-warning-emphasis border border-warning-subtle")">
+                            @Model.Payment.PaymentStatus
+                        </span>
+                    </div>
+                    @if (Model.Payment.PaidAt.HasValue)
+                    {
+                        <small class="d-block mt-2 text-muted">İşlem Tarihi: @Model.Payment.PaidAt.Value.ToString("dd.MM.yyyy HH:mm")</small>
+                    }
+                </div>
+
+                @if (Model.Payment.PaymentStatus == "BEKLIYOR")
+                {
+                    <form asp-action="MarkPaid" asp-route-id="@t.Id" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100 fw-semibold">
+                            <i class="bi bi-credit-card-check"></i> Ödeme Alındı Olarak İşaretle
+                        </button>
+                    </form>
+                }
+            }
+            else
+            {
+                <div class="p-3 rounded-3 border bg-light small text-muted mb-3">
+                    Arıza henüz tamamlanmadığı için fatura kesilmedi. <strong>Arızayı Tamamla</strong> butonuna basıldığında <code>sp_complete_ticket</code> prosedürü tamir maliyetlerini toplayıp (garanti kapsamındaysa <strong>0,00 TL</strong>) faturayı otomatik oluşturur.
+                </div>
+            }
+        </div>
+    </div>
+</div>

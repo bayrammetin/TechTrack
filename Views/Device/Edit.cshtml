@@ -1,0 +1,101 @@
+@model TechTrack.Models.DeviceFormModel
+@{
+    ViewData["Title"] = "Cihaz Güncelle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-9">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <a asp-action="Index" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-1" style="color: var(--primary-color);">
+                    <i class="bi bi-arrow-left"></i> Cihaz Envanterine Dön
+                </a>
+                <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Cihazı Güncelle <span class="font-monospace fs-5" style="color: var(--primary-color);">#@Model.Id</span></h2>
+            </div>
+            <span class="badge badge-primary-custom px-3 py-2">
+                <i class="bi bi-pencil-square me-1"></i> Kayıt Güncelleme
+            </span>
+        </div>
+
+        <div class="modern-form-card">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-4"></div>
+            }
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating mb-1">
+                            <select asp-for="CustomerId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Customers" class="form-select"></select>
+                            <label asp-for="CustomerId"></label>
+                        </div>
+                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating mb-1">
+                            <select asp-for="CategoryId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Categories" class="form-select"></select>
+                            <label asp-for="CategoryId"></label>
+                        </div>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating mb-1">
+                            <input asp-for="Brand" class="form-control" placeholder="Marka" />
+                            <label asp-for="Brand"></label>
+                        </div>
+                        <span asp-validation-for="Brand" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating mb-1">
+                            <input asp-for="Model" class="form-control" placeholder="Model" />
+                            <label asp-for="Model"></label>
+                        </div>
+                        <span asp-validation-for="Model" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="form-floating mb-1">
+                            <input asp-for="SerialNumber" class="form-control font-monospace" placeholder="Seri Numarası" />
+                            <label asp-for="SerialNumber"></label>
+                        </div>
+                        <span asp-validation-for="SerialNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="form-floating mb-1">
+                            <input asp-for="PurchaseDate" type="date" class="form-control" />
+                            <label asp-for="PurchaseDate"></label>
+                        </div>
+                        <span asp-validation-for="PurchaseDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="form-floating mb-1">
+                            <input asp-for="WarrantyEndDate" type="date" class="form-control" />
+                            <label asp-for="WarrantyEndDate"></label>
+                        </div>
+                        <span asp-validation-for="WarrantyEndDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-4 mt-4 border-top" style="border-color: var(--surface-color) !important;">
+                    <a asp-action="Index" class="btn btn-surface px-4 py-2.5">Vazgeç</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2.5">
+                        <i class="bi bi-check-lg"></i> Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

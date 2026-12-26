@@ -1,0 +1,107 @@
+@model List<TechTrack.Models.DeviceItem>
+@{
+    ViewData["Title"] = "Cihaz Envanteri";
+    var activeRole = ViewBag.ActiveRole as string ?? DbRoles.Admin;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge badge-primary-custom">
+                <i class="bi bi-hdd-network"></i> PostgreSQL Envanter
+            </span>
+            <span class="small font-monospace" style="color: var(--text-muted);">&bull; @Model.Count Cihaz &bull; UDF: fn_is_under_warranty()</span>
+        </div>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Cihaz Envanteri</h2>
+        <p class="mb-0 small" style="color: var(--text-secondary);">Garanti durumu PostgreSQL <code>fn_is_under_warranty(id)</code> fonksiyonu ile canlı hesaplanır.</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-primary px-3.5 py-2.5">
+            <i class="bi bi-plus-lg fs-6"></i> Yeni Cihaz Ekle
+        </a>
+    </div>
+</div>
+
+<div class="modern-card p-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center"
+             style="width: 44px; height: 44px; background-color: var(--primary-subtle); color: var(--primary-color);">
+            <i class="bi bi-laptop-fill fs-5"></i>
+        </div>
+        <div>
+            <div class="fw-bold" style="color: var(--text-primary);">Toplam @Model.Count Cihaz Listeleniyor</div>
+            <div class="small" style="color: var(--text-secondary);">
+                Garanti Kapsamında: <strong class="text-success">@Model.Count(d => d.IsUnderWarranty)</strong> &nbsp;|&nbsp;
+                Garanti Dışı: <strong class="text-danger">@Model.Count(d => !d.IsUnderWarranty)</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-controller="Ticket" asp-action="Create" class="btn btn-sm btn-warning fw-bold">
+            <i class="bi bi-tools"></i> Arıza Kaydı Aç (SP)
+        </a>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var device in Model)
+        {
+            @await Html.PartialAsync("_DeviceCardPartial", device)
+        }
+    </div>
+}
+else
+{
+    <div class="modern-card text-center p-5">
+        <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+        <h5 class="fw-bold mb-1">Henüz Kayıtlı Cihaz Yok</h5>
+        <a asp-action="Create" class="btn btn-primary mt-3"><i class="bi bi-plus-lg"></i> İlk Cihazı Ekle</a>
+    </div>
+}
+
+<div class="modal fade" id="deleteDeviceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom" style="background-color: #FEF2F2; border-color: #FECACA !important;">
+                <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Cihazı Sil
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2"><strong id="deleteDeviceName"></strong> cihazını PostgreSQL veritabanından silmek istediğinize emin misiniz?</p>
+                <small class="text-muted d-block">
+                    <i class="bi bi-shield-lock me-1"></i> Not: Cihaza bağlı arıza kaydı varsa <code>ON DELETE RESTRICT</code> kısıtı silme işlemini engeller; yetkisiz rollerde <code>42501</code> hatası döner.
+                </small>
+            </div>
+            <div class="modal-footer border-top bg-light px-4 py-3">
+                <button type="button" class="btn btn-surface" data-bs-dismiss="modal">Vazgeç</button>
+                <form id="deleteDeviceForm" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger fw-semibold">
+                        <i class="bi bi-trash3-fill"></i> Evet, Sil
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteDeviceModal = document.getElementById('deleteDeviceModal');
+        if (deleteDeviceModal) {
+            deleteDeviceModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const deviceId = button.getAttribute('data-device-id');
+                const deviceName = button.getAttribute('data-device-name');
+                document.getElementById('deleteDeviceName').textContent = `${deviceName} (#${deviceId})`;
+                document.getElementById('deleteDeviceForm').action = `/Device/Delete/${deviceId}`;
+            });
+        }
+    </script>
+}

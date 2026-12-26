@@ -1,0 +1,80 @@
+@model TechTrack.Models.StatsSummaryViewModel
+
+@* ═══════════════════════════════════════════════════════════════════
+   StatsSummary ViewComponent - Birbirine Çarpmayan KPI Kartları
+   Renk Paleti: #5C39C4 (Asil Mor) & #D1DFE3 (Buz Grisi)
+   ═══════════════════════════════════════════════════════════════════ *@
+
+<div class="row g-4 mb-4">
+    @* ── 1. Toplam Kayıtlı Cihaz ── *@
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card card-hover d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-uppercase fw-semibold" style="color: var(--text-secondary); font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Kayıtlı Cihaz
+                </span>
+                <h3 class="fw-bold mb-1 mt-0" style="color: var(--primary-color); font-size: 1.85rem;">@Model.TotalDevices</h3>
+                <span class="badge" style="background-color: var(--surface-light); color: var(--text-primary); border: 1px solid var(--surface-color);">
+                    <i class="bi bi-shield-check me-1" style="color: var(--primary-color);"></i>Envanterde
+                </span>
+            </div>
+            <div class="kpi-icon-wrapper kpi-icon-primary">
+                <i class="bi bi-pc-display-horizontal"></i>
+            </div>
+        </div>
+    </div>
+
+    @* ── 2. Bekleyen Arıza ── *@
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card card-hover d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-uppercase fw-semibold" style="color: var(--text-secondary); font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Bekleyen Arıza
+                </span>
+                <h3 class="fw-bold mb-1 mt-0 text-warning" style="font-size: 1.85rem;">@Model.PendingTickets</h3>
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                    <i class="bi bi-hourglass-split me-1"></i>Açık / İşlemde
+                </span>
+            </div>
+            <div class="kpi-icon-wrapper kpi-icon-warning">
+                <i class="bi bi-tools"></i>
+            </div>
+        </div>
+    </div>
+
+    @* ── 3. Çözülen Kayıt ── *@
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card card-hover d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-uppercase fw-semibold" style="color: var(--text-secondary); font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Çözülen Kayıt
+                </span>
+                <h3 class="fw-bold mb-1 mt-0 text-success" style="font-size: 1.85rem;">@Model.ResolvedTickets</h3>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-check2-all me-1"></i>Tamamlandı
+                </span>
+            </div>
+            <div class="kpi-icon-wrapper kpi-icon-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    @* ── 4. Kritik Arıza ── *@
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card card-hover d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-uppercase fw-semibold" style="color: var(--text-secondary); font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Kritik Arıza
+                </span>
+                <h3 class="fw-bold mb-1 mt-0 text-danger" style="font-size: 1.85rem;">@Model.CriticalTickets</h3>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                    <i class="bi bi-lightning-fill me-1"></i>Acil Müdahale
+                </span>
+            </div>
+            <div class="kpi-icon-wrapper kpi-icon-danger">
+                <i class="bi bi-fire"></i>
+            </div>
+        </div>
+    </div>
+</div>

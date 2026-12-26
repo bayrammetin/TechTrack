@@ -1,0 +1,194 @@
+@model List<TechTrack.Models.FaultTicketItem>
+@{
+    ViewData["Title"] = "Arıza Kayıtları";
+    var activeRole = ViewBag.ActiveRole as string ?? DbRoles.Admin;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="badge" style="background-color: var(--warning-subtle); color: #B45309; border: 1px solid #FDE68A;">
+                <i class="bi bi-tools"></i> Servis Masası (PostgreSQL)
+            </span>
+            @if (activeRole == DbRoles.Technician)
+            {
+                <span class="badge bg-warning text-dark">
+                    <i class="bi bi-lock-fill"></i> Müşteri İletişimi Maskeli (vw_masked_customer_tickets)
+                </span>
+            }
+        </div>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Arıza ve Bakım Kayıtları</h2>
+        <p class="mb-0 small" style="color: var(--text-secondary);">
+            Yeni kayıt <code>sp_create_fault_ticket</code>, tek tıkla tamamlama ve faturalandırma <code>sp_complete_ticket</code> prosedürlerini çalıştırır.
+        </p>
+    </div>
+
+    <div>
+        <a asp-action="Create" class="btn btn-warning px-3.5 py-2.5 fw-bold shadow-sm">
+            <i class="bi bi-plus-lg fs-6"></i> Yeni Arıza Aç (SP)
+        </a>
+    </div>
+</div>
+
+@await Component.InvokeAsync("StatsSummary")
+
+@if (Model.Any())
+{
+    <div class="modern-card">
+        <div class="p-3.5 px-4 bg-white border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--surface-color) !important;">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-view-list fs-5" style="color: var(--primary-color);"></i>
+                <h6 class="fw-bold mb-0" style="color: var(--text-primary);">Tüm Arıza Kayıtları</h6>
+                <span class="badge badge-surface-custom rounded-pill">@Model.Count Kayıt</span>
+            </div>
+            <span class="small font-monospace text-muted">
+                Aktif Rol: <strong>@activeRole</strong>
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="modern-table align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">No</th>
+                        <th>Arıza & Cihaz</th>
+                        <th>Müşteri @(activeRole == DbRoles.Technician ? "(Maskeli)" : "(Açık)")</th>
+                        <th>Teknisyen</th>
+                        <th>Öncelik / Durum</th>
+                        <th>Maliyet / Fatura</th>
+                        <th class="pe-4 text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        var st = TicketStatuses.GetMeta(t.Status);
+                        var pr = PriorityHelper.GetMeta(t.Priority);
+                        var isActiveTicket = t.Status is "ACIK" or "INCELENIYOR" or "PARCA_BEKLIYOR";
+
+                        <tr>
+                            <td class="ps-4 font-monospace fw-bold" style="color: var(--primary-color);">#@t.Id</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@t.Id" class="fw-bold text-decoration-none" style="color: var(--text-primary);">
+                                    @t.Title
+                                </a>
+                                <div class="small" style="color: var(--text-secondary);">
+                                    @t.DeviceName <span class="font-monospace text-muted">(@t.SerialNumber)</span>
+                                    @if (t.IsUnderWarranty)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 0.68rem;">Garantili</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size: 0.68rem;">Garanti Dışı</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small">@t.CustomerName</div>
+                                <div class="font-monospace" style="font-size: 0.74rem; color: @(t.IsMasked ? "#B45309" : "var(--text-muted)");">
+                                    @if (t.IsMasked) { <i class="bi bi-lock-fill me-1"></i> }@t.CustomerEmail
+                                </div>
+                                <div class="font-monospace" style="font-size: 0.74rem; color: @(t.IsMasked ? "#B45309" : "var(--text-muted)");">
+                                    @if (t.IsMasked) { <i class="bi bi-lock-fill me-1"></i> }@t.CustomerPhone
+                                </div>
+                            </td>
+                            <td class="small">@t.TechnicianName</td>
+                            <td>
+                                <div class="d-flex flex-column gap-1 align-items-start">
+                                    <span class="badge border @pr.BadgeClass"><i class="bi @pr.Icon"></i> @pr.Label</span>
+                                    <span class="badge border @st.BadgeClass"><i class="bi @st.Icon"></i> @st.Label</span>
+                                </div>
+                            </td>
+                            <td class="small">
+                                <div>Log: <strong>@t.TotalRepairCost.ToString("N2") TL</strong></div>
+                                @if (t.PaymentAmount.HasValue)
+                                {
+                                    <div class="text-success fw-semibold">
+                                        Fatura: @t.PaymentAmount.Value.ToString("N2") TL
+                                        <span class="d-block text-muted" style="font-size: 0.7rem;">(@t.PaymentStatus)</span>
+                                    </div>
+                                }
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                    <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary py-1 px-2" title="Tamir Logları & Detay">
+                                        <i class="bi bi-journal-text"></i> Detay
+                                    </a>
+                                    @if (isActiveTicket)
+                                    {
+                                        <form asp-action="Complete" asp-route-id="@t.Id" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="/Ticket" />
+                                            <button type="submit" class="btn btn-sm btn-success py-1 px-2 fw-semibold"
+                                                    title="sp_complete_ticket prosedürü ile arızayı tamamla ve fatura kes">
+                                                <i class="bi bi-check2-circle"></i> Tamamla
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-surface py-1 px-2" title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger py-1 px-2"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteTicketModal"
+                                            data-ticket-id="@t.Id"
+                                            data-ticket-title="@t.Title"
+                                            title="Sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="modern-card text-center p-5">
+        <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+        <h5 class="fw-bold">Kayıtlı Arıza Bulunmuyor</h5>
+        <a asp-action="Create" class="btn btn-warning fw-bold mt-2"><i class="bi bi-plus-lg"></i> Yeni Arıza Aç</a>
+    </div>
+}
+
+<div class="modal fade" id="deleteTicketModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom" style="background-color: #FEF2F2; border-color: #FECACA !important;">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Arıza Kaydını Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2"><strong id="deleteTicketTitle"></strong> kaydını silmek istediğinize emin misiniz?</p>
+                <small class="text-muted">İlişkili <code>repair_logs</code> ve <code>payments</code> kayıtları <code>ON DELETE CASCADE</code> ile temizlenir.</small>
+            </div>
+            <div class="modal-footer border-top bg-light px-4 py-3">
+                <button type="button" class="btn btn-surface" data-bs-dismiss="modal">Vazgeç</button>
+                <form id="deleteTicketForm" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger fw-semibold"><i class="bi bi-trash3-fill"></i> Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteTicketModal = document.getElementById('deleteTicketModal');
+        if (deleteTicketModal) {
+            deleteTicketModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const ticketId = button.getAttribute('data-ticket-id');
+                const ticketTitle = button.getAttribute('data-ticket-title');
+                document.getElementById('deleteTicketTitle').textContent = `#${ticketId} - ${ticketTitle}`;
+                document.getElementById('deleteTicketForm').action = `/Ticket/Delete/${ticketId}`;
+            });
+        }
+    </script>
+}

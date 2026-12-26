@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - techtrack_pgdata:/var/lib/postgresql/data
       - ./database/01_schema_and_constraints.sql:/docker-entrypoint-initdb.d/01_schema_and_constraints.sql:ro
@@ -34,7 +34,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__PostgresConnection: Host=postgres;Port=5432;Database=techtrack_db;Username=postgres;Password=postgres
     ports:
-      - "5196:8080"
+      - "127.0.0.1:5196:8080"
 
 volumes:
   techtrack_pgdata:

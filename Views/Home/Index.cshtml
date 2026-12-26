@@ -9,15 +9,11 @@
 <div class="hero-banner">
     <div class="row align-items-center">
         <div class="col-12 col-lg-8">
-            <span class="badge px-3 py-1.5 mb-3 text-uppercase font-monospace"
-                  style="background-color: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 0.75rem;">
-                <i class="bi bi-database-fill-check me-1"></i> PostgreSQL 3NF &bull; 7 Tablo &bull; 5 View &bull; 2 SP &bull; 2 UDF
-            </span>
             <h1 class="fw-bold display-6 mb-2 text-white">
                 TechTrack Cihaz Bilgi & Arıza Kayıt Sistemi
             </h1>
             <p class="text-white text-opacity-85 mb-4 lead fs-6">
-                Cihaz envanterini yönetin, <code>fn_is_under_warranty</code> ile garanti durumunu anlık denetleyin, <code>sp_create_fault_ticket</code> ve <code>sp_complete_ticket</code> prosedürleriyle arıza ve fatura akışını yönetin.
+                Cihaz envanterini yönetin, garanti durumlarını anlık takip edin ve arıza kayıt süreçlerini tek panelden hızlıca yönetin.
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a asp-controller="Ticket" asp-action="Create" class="btn btn-warning px-4 py-2.5 fw-bold shadow-sm">
@@ -28,7 +24,7 @@
                 </a>
                 <a asp-controller="Reports" asp-action="Index" class="btn px-4 py-2.5 text-white border"
                    style="background-color: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35) !important;">
-                    <i class="bi bi-bar-chart-line-fill"></i> 5 View Raporları
+                    <i class="bi bi-bar-chart-line-fill"></i> Raporlar
                 </a>
             </div>
         </div>
@@ -38,10 +34,10 @@
 @* ── Canlı KPI Kartları ── *@
 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
     <h5 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: var(--text-primary);">
-        <i class="bi bi-speedometer2" style="color: var(--primary-color);"></i> Canlı Veritabanı Metrikleri
+        <i class="bi bi-speedometer2" style="color: var(--primary-color);"></i> Genel Durum Özeti
     </h5>
     <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace">
-        <i class="bi bi-database-check me-1"></i> PostgreSQL Aktif Rol: @activeRole
+        <i class="bi bi-person-check me-1"></i> Aktif Rol: @DbRoles.GetShortName(activeRole)
     </span>
 </div>
 
@@ -61,7 +57,7 @@
                         <h6 class="fw-bold mb-0" style="color: var(--text-primary);">Son Arıza Kayıtları</h6>
                         @if (activeRole == DbRoles.Technician)
                         {
-                            <small class="text-warning-emphasis fw-semibold"><i class="bi bi-lock-fill"></i> vw_masked_customer_tickets (Maskeli)</small>
+                            <small class="text-warning-emphasis fw-semibold"><i class="bi bi-lock-fill"></i> Maskeli Görünüm</small>
                         }
                     </div>
                 </div>

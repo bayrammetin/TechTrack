@@ -1,67 +1,49 @@
 @{
-    ViewData["Title"] = "Sistem Rehberi & Veritabanı Mimarisi";
+    ViewData["Title"] = "Sistem Rehberi";
 }
 
 <div class="row g-4 align-items-start">
     <div class="col-12 col-lg-8">
         <div class="modern-card p-4 p-md-5">
-            <span class="badge badge-primary-custom px-3 py-1.5 mb-2">
-                <i class="bi bi-database-fill-gear me-1"></i> PostgreSQL & ASP.NET Core 8 Mimarisi
-            </span>
-            <h2 class="fw-bold mb-3" style="color: var(--text-primary);">TechTrack Veritabanı & Uygulama Rehberi</h2>
+            <h2 class="fw-bold mb-3" style="color: var(--text-primary);">TechTrack Sistem Rehberi</h2>
             <p class="lead fs-6" style="color: var(--text-secondary);">
-                TechTrack; <strong>İleri Web Programlama</strong> ve <strong>Veritabanı Yönetim Sistemleri (PostgreSQL)</strong> derslerinin tüm isterlerini tek bir canlı sistemde birleştiren Cihaz Bilgi ve Arıza Kayıt Portalıdır.
+                TechTrack; cihaz envanterini, garanti durumlarını ve teknik servis arıza süreçlerini tek bir panel üzerinden yönetmenizi sağlayan Cihaz Bilgi ve Arıza Kayıt Portalıdır.
             </p>
             <hr class="my-4" style="border-color: var(--surface-color);" />
 
             <h5 class="fw-bold mb-3" style="color: var(--text-primary);">
-                <i class="bi bi-layers-fill me-2" style="color: var(--primary-color);"></i>Sunumda Canlı Kanıtlanabilir Özellikler
+                <i class="bi bi-stars me-2" style="color: var(--primary-color);"></i>Öne Çıkan Özellikler
             </h5>
 
             <div class="d-flex flex-column gap-3 small" style="color: var(--text-secondary);">
                 <div class="p-3 rounded-3 border bg-light">
-                    <strong class="d-block text-dark mb-1">1. 3NF (7 Tablo) ve Kısıtlar (<code>01_schema_and_constraints.sql</code>)</strong>
-                    <code>customers</code>, <code>technicians</code>, <code>device_categories</code>, <code>devices</code>, <code>fault_tickets</code>, <code>repair_logs</code>, <code>payments</code> tabloları; <code>UNIQUE</code>, <code>CHECK</code>, <code>NOT NULL</code>, <code>DEFAULT</code> ve <code>ON DELETE RESTRICT / CASCADE / SET NULL</code> kuralları.
+                    <strong class="d-block text-dark mb-1">1. Cihaz ve Envanter Yönetimi</strong>
+                    Tüm cihazları seri numarası, kategori ve müşteri bilgileriyle birlikte kayıt altında tutabilir ve garanti durumlarını anlık olarak görüntüleyebilirsiniz.
                 </div>
                 <div class="p-3 rounded-3 border bg-light">
-                    <strong class="d-block text-dark mb-1">2. 5 View, 2 Stored Procedure ve 2 UDF (<code>03_views_procedures_functions.sql</code>)</strong>
-                    <code>fn_mask_contact</code> ve <code>fn_is_under_warranty</code> fonksiyonları; <code>sp_create_fault_ticket</code> (açık arıza kontrolü + otomatik ilk log) ve <code>sp_complete_ticket</code> (garanti kontrolü ile 0 TL veya tamir maliyeti faturası); Raporlar sayfasında canlı çalışan 5 adet <code>VIEW</code>.
+                    <strong class="d-block text-dark mb-1">2. Arıza Kaydı ve Takip Akışı</strong>
+                    Yeni arıza kayıtları oluşturabilir, cihazın garanti kapsamında olup olmadığına göre otomatik faturalandırma ve onarım geçmişi takibi yapabilirsiniz.
                 </div>
                 <div class="p-3 rounded-3 border bg-light">
-                    <strong class="d-block text-dark mb-1">3. 3 PostgreSQL Rolü ve Canlı Veri Maskeleme (<code>04_roles_and_masking.sql</code>)</strong>
-                    Üst menüdeki <strong>Rol Değiştirici</strong> ile <code>role_admin</code>, <code>role_technician</code> ve <code>role_support</code> arasında anlık geçiş yapılır. Her sorgu veritabanında <code>SET LOCAL ROLE</code> ile çalışır; Teknisyen rolünde müşteri iletişim verileri maskelenir ve yetkisiz işlemler PostgreSQL <code>42501</code> hatasıyla engellenir.
+                    <strong class="d-block text-dark mb-1">3. Rol Bazlı Erişim ve Veri Gizliliği</strong>
+                    Üst menüdeki rol değiştirici ile farklı kullanıcı yetkileri (Yönetici, Teknisyen, Destek) arasında geçiş yaparak veri erişim ve gizlilik kurallarını yönetebilirsiniz.
                 </div>
                 <div class="p-3 rounded-3 border bg-light">
-                    <strong class="d-block text-dark mb-1">4. Performans İndeksleri ve EXPLAIN ANALYZE (<code>05_performance_tests.sql</code>)</strong>
-                    <code>idx_devices_serial</code>, <code>idx_tickets_status_created</code>, <code>idx_tickets_device_id</code> ve <code>idx_repair_logs_ticket_id</code> indeksleri 25.000 arıza ve 50.000 tamir logu üzerinde test edilir.
+                    <strong class="d-block text-dark mb-1">4. Detaylı Raporlar</strong>
+                    Raporlar sayfasından cihaz yoğunluğu, arıza durumları ve servis performansına dair özet tabloları inceleyebilirsiniz.
                 </div>
             </div>
         </div>
     </div>
 
     <div class="col-12 col-lg-4">
-        <div class="modern-card p-4 mb-4">
-            <h6 class="fw-bold mb-3" style="color: var(--text-primary);">
-                <i class="bi bi-plug-fill me-2" style="color: var(--primary-color);"></i>REST API Uç Noktaları
-            </h6>
-            <ul class="list-unstyled small font-monospace mb-0 d-flex flex-column gap-2" style="color: var(--text-secondary);">
-                <li><span class="badge bg-success-subtle text-success">GET</span> /api/devices</li>
-                <li><span class="badge bg-primary-subtle text-primary">POST</span> /api/devices</li>
-                <li><span class="badge bg-success-subtle text-success">GET</span> /api/tickets</li>
-                <li><span class="badge bg-primary-subtle text-primary">POST</span> /api/tickets (SP)</li>
-                <li><span class="badge bg-warning-subtle text-warning-emphasis">POST</span> /api/tickets/{id}/complete (SP)</li>
-                <li><span class="badge bg-info-subtle text-info-emphasis">GET</span> /api/views/{viewName}</li>
-            </ul>
-        </div>
-
         <div class="modern-card p-4 text-white" style="background: linear-gradient(135deg, #4A2CA6 0%, #5C39C4 100%);">
-            <span class="badge mb-2 fw-bold" style="background-color: rgba(255, 255, 255, 0.25); color: #FFFFFF;">
-                Canlı Rol Testi İpucu
-            </span>
-            <h6 class="fw-bold mb-2">Sunumda Maskeleme Gösterimi</h6>
-            <p class="small text-white text-opacity-85 mb-0">
-                Üst sağdan <strong>Teknisyen</strong> rolüne geçin → <strong>Arızalar</strong> sayfasında telefonların <code>0532***4567</code>, e-postaların <code>a***&#64;kurum.com.tr</code> şeklinde maskelendiğini ve <strong>Müşteriler</strong> tablosuna erişimin PostgreSQL tarafından engellendiğini anında gösterin.
-            </p>
+            <h6 class="fw-bold mb-2"><i class="bi bi-shield-lock me-1"></i> Kullanıcı Rolleri</h6>
+            <ul class="small text-white text-opacity-85 mb-0 ps-3 d-flex flex-column gap-2">
+                <li><strong>Yönetici:</strong> Tüm kayıt, müşteri ve rapor ekranlarına tam erişim sağlar.</li>
+                <li><strong>Teknisyen:</strong> Arıza kayıtlarını ve cihazları görüntüler; müşteri iletişim bilgileri gizlenir.</li>
+                <li><strong>Destek:</strong> Arıza kaydı açma ve müşteri bilgilendirme süreçlerini yürütür.</li>
+            </ul>
         </div>
     </div>
 </div>

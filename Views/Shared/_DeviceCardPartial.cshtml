@@ -12,16 +12,15 @@
                 <i class="bi bi-tag-fill"></i> @Model.CategoryName
             </span>
 
-            @* PostgreSQL UDF: fn_is_under_warranty(d.id) *@
             @if (Model.IsUnderWarranty)
             {
-                <span class="badge bg-success-subtle text-success border border-success-subtle" title="PostgreSQL fn_is_under_warranty() = TRUE">
+                <span class="badge bg-success-subtle text-success border border-success-subtle" title="Garanti süresi devam ediyor">
                     <i class="bi bi-shield-fill-check"></i> Garanti Kapsamında
                 </span>
             }
             else
             {
-                <span class="badge bg-danger-subtle text-danger border border-danger-subtle" title="PostgreSQL fn_is_under_warranty() = FALSE">
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle" title="Garanti süresi sona erdi">
                     <i class="bi bi-shield-x"></i> Garanti Dışı
                 </span>
             }
@@ -41,7 +40,7 @@
                     </div>
                     <div class="lh-sm">
                         <small class="d-block" style="font-size: 0.7rem; color: var(--text-muted);">
-                            MÜŞTERİ @(Model.IsMasked ? "(MASKELİ)" : "")
+                            MÜŞTERİ @(Model.IsMasked ? "(GİZLİ)" : "")
                         </small>
                         <span class="fw-semibold small" style="color: var(--text-primary);">@Model.CustomerName</span>
                     </div>
@@ -73,7 +72,7 @@
             <div class="d-flex align-items-center gap-1.5 flex-wrap justify-content-end">
                 <a asp-controller="Device" asp-action="Edit" asp-route-id="@Model.Id"
                    class="btn btn-sm btn-outline-primary py-1 px-2 @(canEdit ? "" : "opacity-75")"
-                   title="@(canEdit ? "Cihazı Düzenle" : "Teknisyen rolünde PostgreSQL yetki hatası test edilebilir")">
+                   title="@(canEdit ? "Cihazı Düzenle" : "Düzenleme yetkiniz bulunmuyor")">
                     <i class="bi bi-pencil-square"></i> Düzenle
                 </a>
                 <button type="button"
@@ -82,7 +81,7 @@
                         data-bs-target="#deleteDeviceModal"
                         data-device-id="@Model.Id"
                         data-device-name="@Model.FullDeviceName"
-                        title="@(canDelete ? "Cihazı Sil" : "Yetkisiz rolde PostgreSQL 42501 testi için tıklanabilir")">
+                        title="@(canDelete ? "Cihazı Sil" : "Silme yetkiniz bulunmuyor")">
                     <i class="bi bi-trash3"></i> Sil
                 </button>
                 <a asp-controller="Ticket" asp-action="Create" asp-route-deviceId="@Model.Id"

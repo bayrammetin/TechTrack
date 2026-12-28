@@ -49,18 +49,20 @@ namespace TechTrack.Services
             });
         }
 
-        public static string FormatPostgresError(PostgresException ex, string activeRole)
-        {
-            return ex.SqlState switch
-            {
-                "42501" => $"[PostgreSQL Yetki Hatası - 42501] Aktif rol ({activeRole}) bu işlem için yetkili değil: {ex.MessageText}",
-                "23505" => $"[PostgreSQL UNIQUE Kısıt İhlali - {ex.ConstraintName}] Bu değer zaten sistemde kayıtlı: {ex.Detail ?? ex.MessageText}",
-                "23503" => $"[PostgreSQL FOREIGN KEY Kısıt İhlali - {ex.ConstraintName}] İlişkili kayıt bulunduğu için işlem engellendi (ON DELETE RESTRICT): {ex.Detail ?? ex.MessageText}",
-                "23514" => $"[PostgreSQL CHECK Kısıt İhlali - {ex.ConstraintName}] Geçersiz veri değeri: {ex.MessageText}",
-                "P0001" or "P0002" => $"[PostgreSQL Stored Procedure Hatası] {ex.MessageText}",
-                _ => $"[PostgreSQL Hatası - {ex.SqlState}] {ex.MessageText}"
-            };
-        }
+       public static string FormatPostgresError(PostgresException ex, string activeRole)
+{
+    var roleLabel = DbRoles.GetShortName(activeRole);
+    return ex.SqlState switch
+    {
+        "42501" => $"Bu işlem için '{roleLabel}' rolünün yetkisi bulunmuyor.",
+        "23505" => "Bu kayıt sistemde zaten mevcut. Lütfen benzersiz bir değer giriniz.",
+        "23503" => "Bu kayda bağlı başka kayıtlar bulunduğu için silme işlemi yapılamıyor.",
+        "23514" => "Girilen bilgiler geçerli kurallara uymuyor. Lütfen alanları kontrol ediniz.",
+        "P0001" or "P0002" => ex.MessageText,
+        _ => "İşlem sırasında bir hata oluştu. Lütfen tekrar deneyiniz."
+    };
+}
+
 
         // =====================================================================
         // KPI / İSTATİSTİK ÖZETİ

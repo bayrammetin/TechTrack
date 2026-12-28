@@ -1,13 +1,15 @@
 @model TechTrack.Models.DeviceFormModel
 @{
     ViewData["Title"] = "Cihaz Güncelle";
+    var customers = ViewBag.Customers as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var categories = ViewBag.Categories as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
 }
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-9">
         <div class="d-flex align-items-center justify-content-between mb-4">
             <div>
-                <a asp-action="Index" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-1" style="color: var(--primary-color);">
+                <a href="@Url.Action("Index", "Device")" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-1" style="color: var(--primary-color);">
                     <i class="bi bi-arrow-left"></i> Cihaz Envanterine Dön
                 </a>
                 <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Cihazı Güncelle <span class="font-monospace fs-5" style="color: var(--primary-color);">#@Model.Id</span></h2>
@@ -20,78 +22,78 @@
         <div class="modern-form-card">
             @if (!ViewData.ModelState.IsValid)
             {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-4"></div>
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger rounded-3 small mb-4" })
             }
 
-            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="Id" />
+            @using (Html.BeginForm("Edit", "Device", new { id = Model.Id }, FormMethod.Post, true, null))
+            {
+                @Html.HiddenFor(m => m.Id)
 
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
                         <div class="form-floating mb-1">
-                            <select asp-for="CustomerId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Customers" class="form-select"></select>
-                            <label asp-for="CustomerId"></label>
+                            @Html.DropDownListFor(m => m.CustomerId, customers, new { @class = "form-select" })
+                            @Html.LabelFor(m => m.CustomerId)
                         </div>
-                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.CustomerId, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-6">
                         <div class="form-floating mb-1">
-                            <select asp-for="CategoryId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Categories" class="form-select"></select>
-                            <label asp-for="CategoryId"></label>
+                            @Html.DropDownListFor(m => m.CategoryId, categories, new { @class = "form-select" })
+                            @Html.LabelFor(m => m.CategoryId)
                         </div>
-                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-6">
                         <div class="form-floating mb-1">
-                            <input asp-for="Brand" class="form-control" placeholder="Marka" />
-                            <label asp-for="Brand"></label>
+                            @Html.TextBoxFor(m => m.Brand, new { @class = "form-control", placeholder = "Marka" })
+                            @Html.LabelFor(m => m.Brand)
                         </div>
-                        <span asp-validation-for="Brand" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.Brand, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-6">
                         <div class="form-floating mb-1">
-                            <input asp-for="Model" class="form-control" placeholder="Model" />
-                            <label asp-for="Model"></label>
+                            @Html.TextBoxFor(m => m.Model, new { @class = "form-control", placeholder = "Model" })
+                            @Html.LabelFor(m => m.Model)
                         </div>
-                        <span asp-validation-for="Model" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.Model, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-4">
                         <div class="form-floating mb-1">
-                            <input asp-for="SerialNumber" class="form-control font-monospace" placeholder="Seri Numarası" />
-                            <label asp-for="SerialNumber"></label>
+                            @Html.TextBoxFor(m => m.SerialNumber, new { @class = "form-control font-monospace", placeholder = "Seri Numarası" })
+                            @Html.LabelFor(m => m.SerialNumber)
                         </div>
-                        <span asp-validation-for="SerialNumber" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.SerialNumber, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-4">
                         <div class="form-floating mb-1">
-                            <input asp-for="PurchaseDate" type="date" class="form-control" />
-                            <label asp-for="PurchaseDate"></label>
+                            @Html.TextBoxFor(m => m.PurchaseDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                            @Html.LabelFor(m => m.PurchaseDate)
                         </div>
-                        <span asp-validation-for="PurchaseDate" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.PurchaseDate, "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="col-12 col-md-4">
                         <div class="form-floating mb-1">
-                            <input asp-for="WarrantyEndDate" type="date" class="form-control" />
-                            <label asp-for="WarrantyEndDate"></label>
+                            @Html.TextBoxFor(m => m.WarrantyEndDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                            @Html.LabelFor(m => m.WarrantyEndDate)
                         </div>
-                        <span asp-validation-for="WarrantyEndDate" class="text-danger small"></span>
+                        @Html.ValidationMessageFor(m => m.WarrantyEndDate, "", new { @class = "text-danger small" })
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-end gap-2 pt-4 mt-4 border-top" style="border-color: var(--surface-color) !important;">
-                    <a asp-action="Index" class="btn btn-surface px-4 py-2.5">Vazgeç</a>
+                    <a href="@Url.Action("Index", "Device")" class="btn btn-surface px-4 py-2.5">Vazgeç</a>
                     <button type="submit" class="btn btn-primary px-4 py-2.5">
                         <i class="bi bi-check-lg"></i> Değişiklikleri Kaydet
                     </button>
                 </div>
-            </form>
+            }
         </div>
     </div>
 </div>

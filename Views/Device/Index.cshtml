@@ -1,23 +1,22 @@
 @model List<TechTrack.Models.DeviceItem>
 @{
     ViewData["Title"] = "Cihaz Envanteri";
-    var activeRole = ViewBag.ActiveRole as string ?? DbRoles.Admin;
 }
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge badge-primary-custom">
-                <i class="bi bi-hdd-network"></i> PostgreSQL Envanter
+                <i class="bi bi-hdd-network"></i> Aktif Envanter
             </span>
-            <span class="small font-monospace" style="color: var(--text-muted);">&bull; @Model.Count Cihaz &bull; UDF: fn_is_under_warranty()</span>
+            <span class="small" style="color: var(--text-muted);">&bull; @Model.Count Cihaz</span>
         </div>
         <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Cihaz Envanteri</h2>
-        <p class="mb-0 small" style="color: var(--text-secondary);">Garanti durumu PostgreSQL <code>fn_is_under_warranty(id)</code> fonksiyonu ile canlı hesaplanır.</p>
+        <p class="mb-0 small" style="color: var(--text-secondary);">Garanti durumu cihazın garanti bitiş tarihine göre otomatik hesaplanır.</p>
     </div>
 
     <div class="d-flex gap-2">
-        <a asp-action="Create" class="btn btn-primary px-3.5 py-2.5">
+        <a asp-action="Create" class="btn btn-primary px-3 py-2">
             <i class="bi bi-plus-lg fs-6"></i> Yeni Cihaz Ekle
         </a>
     </div>
@@ -25,7 +24,7 @@
 
 <div class="modern-card p-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
     <div class="d-flex align-items-center gap-3">
-        <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center"
+        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center"
              style="width: 44px; height: 44px; background-color: var(--primary-subtle); color: var(--primary-color);">
             <i class="bi bi-laptop-fill fs-5"></i>
         </div>
@@ -40,7 +39,7 @@
 
     <div class="d-flex align-items-center gap-2">
         <a asp-controller="Ticket" asp-action="Create" class="btn btn-sm btn-warning fw-bold">
-            <i class="bi bi-tools"></i> Arıza Kaydı Aç (SP)
+            <i class="bi bi-tools"></i> Arıza Kaydı Aç
         </a>
     </div>
 </div>
@@ -73,9 +72,9 @@ else
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
             <div class="modal-body p-4">
-                <p class="mb-2"><strong id="deleteDeviceName"></strong> cihazını PostgreSQL veritabanından silmek istediğinize emin misiniz?</p>
+                <p class="mb-2"><strong id="deleteDeviceName"></strong> cihazını sistemden silmek istediğinize emin misiniz?</p>
                 <small class="text-muted d-block">
-                    <i class="bi bi-shield-lock me-1"></i> Not: Cihaza bağlı arıza kaydı varsa <code>ON DELETE RESTRICT</code> kısıtı silme işlemini engeller; yetkisiz rollerde <code>42501</code> hatası döner.
+                    <i class="bi bi-shield-lock me-1"></i> Not: Arıza kaydı bulunan cihazlar silinemez; silme işlemi yalnızca yönetici yetkisiyle yapılabilir.
                 </small>
             </div>
             <div class="modal-footer border-top bg-light px-4 py-3">

@@ -77,7 +77,7 @@ namespace TechTrack.Controllers
                 {
                     // Stored Procedure çağrısı: sp_create_fault_ticket
                     var newTicketId = _db.CreateTicketViaProcedure(model, role);
-                    TempData["SuccessMessage"] = $"Arıza kaydı #{newTicketId} ve ilk tamir logu `sp_create_fault_ticket` prosedürü ile tek transaction içinde oluşturuldu!";
+                    TempData["SuccessMessage"] = $"Arıza kaydı #{newTicketId} başarıyla oluşturuldu.";
                     return RedirectToAction(nameof(Details), new { id = newTicketId });
                 }
                 catch (PostgresException ex)
@@ -172,7 +172,7 @@ namespace TechTrack.Controllers
             {
                 // Stored Procedure çağrısı: sp_complete_ticket
                 _db.CompleteTicketViaProcedure(id, technicianId, role);
-                TempData["SuccessMessage"] = $"Arıza kaydı #{id} `sp_complete_ticket` prosedürü ile TAMAMLANDI ve fatura (garanti kontrolü yapılarak) oluşturuldu!";
+                TempData["SuccessMessage"] = $"Arıza kaydı #{id} tamamlandı ve fatura oluşturuldu.";
             }
             catch (PostgresException ex)
             {

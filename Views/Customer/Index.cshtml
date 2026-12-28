@@ -103,28 +103,29 @@ else
         <div class="col-12 col-lg-4">
             <div class="modern-card p-4">
                 <h6 class="fw-bold mb-3"><i class="bi bi-person-plus-fill me-2" style="color: var(--primary-color);"></i>Yeni Müşteri Ekle</h6>
-                <form asp-action="Create" method="post">
-                    @Html.AntiForgeryToken()
+                                @using (Html.BeginForm("Create", "Customer", null, FormMethod.Post, true, null))
+                {
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Ad Soyad</label>
-                        <input name="FullName" class="form-control" required />
+                        @Html.Label("FullName", "Ad Soyad", new { @class = "form-label small fw-semibold" })
+                        @Html.TextBox("FullName", null, new { @class = "form-control", required = "required" })
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">E-posta (UNIQUE)</label>
-                        <input name="Email" type="email" class="form-control" required />
+                        @Html.Label("Email", "E-posta (UNIQUE)", new { @class = "form-label small fw-semibold" })
+                        @Html.TextBox("Email", null, new { @class = "form-control", type = "email", required = "required" })
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Telefon</label>
-                        <input name="Phone" class="form-control font-monospace" placeholder="05321234567" required />
+                        @Html.Label("Phone", "Telefon", new { @class = "form-label small fw-semibold" })
+                        @Html.TextBox("Phone", null, new { @class = "form-control font-monospace", placeholder = "05321234567", required = "required" })
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Adres</label>
-                        <input name="Address" class="form-control" />
+                        @Html.Label("Address", "Adres", new { @class = "form-label small fw-semibold" })
+                        @Html.TextBox("Address", null, new { @class = "form-control" })
                     </div>
                     <button type="submit" class="btn btn-primary w-100">
                         <i class="bi bi-check-lg"></i> Müşteriyi Kaydet
                     </button>
-                </form>
+                }
+
             </div>
         </div>
     </div>

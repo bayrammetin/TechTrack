@@ -5,6 +5,14 @@
     var st = TicketStatuses.GetMeta(t.Status);
     var pr = PriorityHelper.GetMeta(t.Priority);
     var isActiveTicket = t.Status is "ACIK" or "INCELENIYOR" or "PARCA_BEKLIYOR";
+    var paymentLabel = Model.Payment?.PaymentStatus switch
+    {
+        "ODENDI" => "Ödendi",
+        "GARANTI_KAPSAMINDA" => "Garanti Kapsamında",
+        "BEKLIYOR" => "Bekliyor",
+        "IPTAL" => "İptal",
+        _ => Model.Payment?.PaymentStatus
+    };
 }
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -27,7 +35,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="technicianId" value="@t.TechnicianId" />
                 <button type="submit" class="btn btn-success fw-bold shadow-sm">
-                    <i class="bi bi-check2-circle"></i> Arızayı Tamamla & Fatura Kes (sp_complete_ticket)
+                    <i class="bi bi-check2-circle"></i> Arızayı Tamamla & Fatura Kes
                 </button>
             </form>
         }
@@ -87,8 +95,8 @@
 
         @* ── Tamir Logları Listesi ── *@
         <div class="modern-card">
-            <div class="p-3.5 px-4 border-bottom bg-white d-flex align-items-center justify-content-between" style="border-color: var(--surface-color) !important;">
-                <h6 class="fw-bold mb-0"><i class="bi bi-wrench-adjustable me-2" style="color: var(--primary-color);"></i>Tamir Logları (repair_logs)</h6>
+            <div class="p-3 px-4 border-bottom bg-white d-flex align-items-center justify-content-between" style="border-color: var(--surface-color) !important;">
+                <h6 class="fw-bold mb-0"><i class="bi bi-wrench-adjustable me-2" style="color: var(--primary-color);"></i>Tamir İşlemleri</h6>
                 <span class="badge badge-primary-custom">Toplam Maliyet: @t.TotalRepairCost.ToString("N2") TL</span>
             </div>
             <div class="table-responsive">
@@ -120,7 +128,7 @@
 
         @* ── Yeni Tamir Logu Ekleme Formu ── *@
         <div class="modern-card p-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill me-2" style="color: var(--primary-color);"></i>Yeni Tamir Logu Ekle</h6>
+            <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill me-2" style="color: var(--primary-color);"></i>Yeni Tamir İşlemi Ekle</h6>
             <form asp-action="AddLog" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="TicketId" value="@t.Id" />
@@ -149,7 +157,7 @@
                     </div>
                     <div class="col-12 text-end">
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-plus-lg"></i> Logu Kaydet
+                            <i class="bi bi-plus-lg"></i> İşlemi Kaydet
                         </button>
                     </div>
                 </div>
@@ -158,46 +166,4 @@
     </div>
 
     @* ── Sağ: Ödeme / Fatura Kartı ── *@
-    <div class="col-12 col-lg-4">
-        <div class="modern-card p-4">
-            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-                <i class="bi bi-receipt-cutoff" style="color: var(--primary-color);"></i> Fatura & Ödeme (payments)
-            </h6>
-
-            @if (Model.Payment != null)
-            {
-                <div class="p-3 rounded-3 border mb-3" style="background-color: #F8FAFB; border-color: var(--surface-color) !important;">
-                    <div class="small text-muted">FATURA TUTARI</div>
-                    <div class="fs-3 fw-bold font-monospace" style="color: var(--primary-color);">
-                        @Model.Payment.TotalAmount.ToString("N2") TL
-                    </div>
-                    <div class="mt-2">
-                        <span class="badge @(Model.Payment.PaymentStatus == "ODENDI" || Model.Payment.PaymentStatus == "GARANTI_KAPSAMINDA" ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-warning-emphasis border border-warning-subtle")">
-                            @Model.Payment.PaymentStatus
-                        </span>
-                    </div>
-                    @if (Model.Payment.PaidAt.HasValue)
-                    {
-                        <small class="d-block mt-2 text-muted">İşlem Tarihi: @Model.Payment.PaidAt.Value.ToString("dd.MM.yyyy HH:mm")</small>
-                    }
-                </div>
-
-                @if (Model.Payment.PaymentStatus == "BEKLIYOR")
-                {
-                    <form asp-action="MarkPaid" asp-route-id="@t.Id" method="post" class="m-0">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-success w-100 fw-semibold">
-                            <i class="bi bi-credit-card-check"></i> Ödeme Alındı Olarak İşaretle
-                        </button>
-                    </form>
-                }
-            }
-            else
-            {
-                <div class="p-3 rounded-3 border bg-light small text-muted mb-3">
-                    Arıza henüz tamamlanmadığı için fatura kesilmedi. <strong>Arızayı Tamamla</strong> butonuna basıldığında <code>sp_complete_ticket</code> prosedürü tamir maliyetlerini toplayıp (garanti kapsamındaysa <strong>0,00 TL</strong>) faturayı otomatik oluşturur.
-                </div>
-            }
-        </div>
-    </div>
-</div>
+    <div class="col-12 col-lg

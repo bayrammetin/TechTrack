@@ -321,7 +321,7 @@ main {
 /* ─── Modern Tablolar (Taşmayan, Responsive) ─── */
 .table-responsive {
     border-radius: 0.85rem;
-    overflow: hidden;
+    overflow-x: auto;
 }
 
 .modern-table {

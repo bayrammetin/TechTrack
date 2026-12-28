@@ -165,6 +165,68 @@
         </div>
     </div>
 
-    @* ── Sağ: Ödeme / Fatura Kartı ── *@
-    <div class="col-12 col-lg-4
+      @* ── Sağ: Ödeme / Fatura Kartı ── *@
+    <div class="col-12 col-lg-4">
+        <div class="modern-card p-4">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: var(--text-primary);">
+                <i class="bi bi-receipt-cutoff" style="color: var(--primary-color);"></i>
+                Ödeme &amp; Fatura Bilgisi
+            </h6>
+
+            @if (Model.Payment != null)
+            {
+                var payBadgeClass = Model.Payment.PaymentStatus switch
+                {
+                    "ODENDI" => "bg-success-subtle text-success border-success-subtle",
+                    "GARANTI_KAPSAMINDA" => "bg-info-subtle text-info-emphasis border-info-subtle",
+                    "BEKLIYOR" => "bg-warning-subtle text-warning-emphasis border-warning-subtle",
+                    _ => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                };
+
+                <div class="p-3 rounded-3 border mb-3" style="background-color: #F8FAFB; border-color: var(--surface-color) !important;">
+                    <div class="small text-muted mb-1">Fatura Tutarı</div>
+                    <div class="fs-3 fw-bold font-monospace mb-2" style="color: var(--primary-color);">
+                        @Model.Payment.TotalAmount.ToString("N2") TL
+                    </div>
+                    <span class="badge border @payBadgeClass">@paymentLabel</span>
+                </div>
+
+                <div class="small text-muted d-flex flex-column gap-1 mb-3">
+                    <div>Fatura No: <strong class="font-monospace text-dark">#@Model.Payment.Id</strong></div>
+                    @if (Model.Payment.PaidAt.HasValue)
+                    {
+                        <div>Ödeme Tarihi: <strong class="font-monospace text-dark">@Model.Payment.PaidAt.Value.ToString("dd.MM.yyyy HH:mm")</strong></div>
+                    }
+                </div>
+
+                @if (Model.Payment.PaymentStatus == "BEKLIYOR")
+                {
+                    <form asp-action="MarkPaid" asp-route-id="@t.Id" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100 fw-semibold">
+                            <i class="bi bi-cash-coin"></i> Ödendi Olarak İşaretle
+                        </button>
+                    </form>
+                }
+            }
+            else
+            {
+                <div class="p-3 rounded-3 border bg-light small text-muted mb-3">
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    Bu arıza kaydı henüz tamamlanmadığı için fatura oluşturulmadı.
+                </div>
+
+                <div class="small d-flex justify-content-between py-2 border-top" style="border-color: var(--surface-color) !important;">
+                    <span class="text-muted">Mevcut Tamir Maliyeti:</span>
+                    <strong class="font-monospace">@t.TotalRepairCost.ToString("N2") TL</strong>
+                </div>
+                <div class="small d-flex justify-content-between py-2 border-top" style="border-color: var(--surface-color) !important;">
+                    <span class="text-muted">Tahmini Fatura:</span>
+                    <strong class="font-monospace @(t.IsUnderWarranty ? "text-success" : "text-dark")">
+                        @(t.IsUnderWarranty ? "0,00 TL (Garanti)" : $"{t.TotalRepairCost:N2} TL")
+                    </strong>
+                </div>
+            }
+        </div>
     </div>
+</div>

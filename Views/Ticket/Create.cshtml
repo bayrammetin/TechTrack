@@ -1,6 +1,6 @@
 @model TechTrack.Models.TicketCreateFormModel
 @{
-    ViewData["Title"] = "Yeni Arıza Kaydı Oluştur (SP)";
+    ViewData["Title"] = "Yeni Arıza Kaydı Oluştur";
     var devices = ViewBag.Devices as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
     var technicians = ViewBag.Technicians as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
     var priorities = ViewBag.Priorities as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
@@ -15,15 +15,15 @@
                 </a>
                 <h2 class="fw-bold mb-0" style="color: var(--text-primary);">Yeni Arıza Kaydı Aç</h2>
             </div>
-            <span class="badge font-monospace px-3 py-2" style="background-color: var(--warning-subtle); color: #B45309; border: 1px solid #FDE68A;">
-                CALL sp_create_fault_ticket(...)
+            <span class="badge px-3 py-2" style="background-color: var(--warning-subtle); color: #B45309; border: 1px solid #FDE68A;">
+                <i class="bi bi-tools me-1"></i> Yeni Kayıt
             </span>
         </div>
 
         <div class="modern-form-card">
             <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis small rounded-3 mb-4">
-                <i class="bi bi-cpu-fill me-1"></i>
-                Bu form PostgreSQL <code>sp_create_fault_ticket</code> Stored Procedure'ünü çağırır. Seçilen cihazda hâlihazırda açık bir arıza kaydı varsa veritabanı <code>RAISE EXCEPTION</code> ile işlemi engeller; yoksa arıza kaydı + ilk tamir logu tek transaction içinde eklenir.
+                <i class="bi bi-info-circle-fill me-1"></i>
+                Seçilen cihazda hâlihazırda açık bir arıza kaydı varsa yeni kayıt oluşturulamaz.
             </div>
 
             @if (!ViewData.ModelState.IsValid)
@@ -75,9 +75,9 @@
                 </div>
 
                 <div class="d-flex align-items-center justify-content-end gap-2 pt-4 mt-4 border-top" style="border-color: var(--surface-color) !important;">
-                    <a href="@Url.Action("Index", "Ticket")" class="btn btn-surface px-4 py-2.5">Vazgeç</a>
-                    <button type="submit" class="btn btn-warning px-4 py-2.5 fw-bold shadow-sm">
-                        <i class="bi bi-send-fill"></i> Prosedür ile Arıza Oluştur
+                    <a href="@Url.Action("Index", "Ticket")" class="btn btn-surface px-4 py-2">Vazgeç</a>
+                    <button type="submit" class="btn btn-warning px-4 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-send-fill"></i> Arıza Kaydı Oluştur
                     </button>
                 </div>
             }

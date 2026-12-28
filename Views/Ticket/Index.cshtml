@@ -114,4 +114,90 @@
                                 {
                                     <div class="text-success fw-semibold">
                                         Fatura: @t.PaymentAmount.Value.ToString("N2") TL
-                                        <span class="d-block
+                                                                               <span class="d-block text-muted" style="font-size: 0.7rem;">(@paymentLabel)</span>
+                                    </div>
+                                }
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                    <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary py-1 px-2" title="Tamir Logları &amp; Detay">
+                                        <i class="bi bi-journal-text"></i> Detay
+                                    </a>
+                                    @if (isActiveTicket)
+                                    {
+                                        <form asp-action="Complete" asp-route-id="@t.Id" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="/Ticket" />
+                                            <button type="submit" class="btn btn-sm btn-success py-1 px-2 fw-semibold"
+                                                    title="Arızayı tamamla ve fatura oluştur">
+                                                <i class="bi bi-check2-circle"></i> Tamamla
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-surface py-1 px-2" title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger py-1 px-2"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteTicketModal"
+                                            data-ticket-id="@t.Id"
+                                            data-ticket-title="@t.Title"
+                                            title="Sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="modern-card text-center p-5">
+        <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+        <h5 class="fw-bold">Kayıtlı Arıza Bulunmuyor</h5>
+        <a asp-action="Create" class="btn btn-warning fw-bold mt-2"><i class="bi bi-plus-lg"></i> Yeni Arıza Aç</a>
+    </div>
+}
+
+<div class="modal fade" id="deleteTicketModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom" style="background-color: #FEF2F2; border-color: #FECACA !important;">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Arıza Kaydını Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2"><strong id="deleteTicketTitle"></strong> kaydını silmek istediğinize emin misiniz?</p>
+                <small class="text-muted">Bu arıza kaydına bağlı işlem geçmişi ve fatura bilgileri de silinecektir.</small>
+            </div>
+            <div class="modal-footer border-top bg-light px-4 py-3">
+                <button type="button" class="btn btn-surface" data-bs-dismiss="modal">Vazgeç</button>
+                <form id="deleteTicketForm" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger fw-semibold"><i class="bi bi-trash3-fill"></i> Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteTicketModal = document.getElementById('deleteTicketModal');
+        if (deleteTicketModal) {
+            deleteTicketModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const ticketId = button.getAttribute('data-ticket-id');
+                const ticketTitle = button.getAttribute('data-ticket-title');
+                document.getElementById('deleteTicketTitle').textContent = `#${ticketId} - ${ticketTitle}`;
+                document.getElementById('deleteTicketForm').action = `/Ticket/Delete/${ticketId}`;
+            });
+        }
+    </script>
+}
+

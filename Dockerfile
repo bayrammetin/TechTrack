@@ -13,4 +13,6 @@ EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 
 COPY --from=build /app/publish ./
+# Uygulama root yerine yetkisiz kullanıcıyla çalışır
+USER $APP_UID
 ENTRYPOINT ["dotnet", "TechTrack.dll"]

@@ -41,6 +41,16 @@ docker exec -i techtrack_postgres psql -U postgres -d techtrack_db < database/05
 
 ---
 
+## Güvenlik Notu
+
+Bu proje bir **ders / demo uygulamasıdır** ve yalnızca kendi bilgisayarınızda (`localhost`) çalıştırılmak üzere tasarlanmıştır. **İnternete açık bir sunucuya bu haliyle kurmayın:**
+
+- Kullanıcı girişi (authentication) yoktur. Rol, sunumda göstermek için arayüzden veya `X-DB-Role` başlığından serbestçe seçilir ve varsayılan rol yöneticidir.
+- Veritabanı parolası (`postgres`/`postgres`) yalnızca yerel geliştirme içindir ve uygulama veritabanına süper kullanıcıyla bağlanır.
+- `AllowedHosts` yalnızca `localhost` adreslerini kabul eder.
+
+---
+
 ## 2. Veritabanı ER Diyagramı (3NF — 7 Tablo)
 
 ```mermaid

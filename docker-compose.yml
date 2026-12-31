@@ -31,7 +31,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__PostgresConnection: Host=postgres;Port=5432;Database=techtrack_db;Username=postgres;Password=postgres
     ports:
       - "127.0.0.1:5196:8080"

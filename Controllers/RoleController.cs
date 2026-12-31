@@ -15,6 +15,7 @@ namespace TechTrack.Controllers
             Response.Cookies.Append(RoleContext.CookieName, safeRole, new CookieOptions
             {
                 HttpOnly = true,
+                Secure = Request.IsHttps,
                 IsEssential = true,
                 SameSite = SameSiteMode.Lax,
                 Expires = DateTimeOffset.UtcNow.AddDays(7)

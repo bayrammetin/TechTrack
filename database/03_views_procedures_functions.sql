@@ -52,7 +52,7 @@ RETURNS BOOLEAN
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_warranty_end DATE;
@@ -189,7 +189,7 @@ CREATE OR REPLACE PROCEDURE sp_create_fault_ticket(
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_device_exists     BOOLEAN;
@@ -236,7 +236,7 @@ CREATE OR REPLACE PROCEDURE sp_complete_ticket(
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_device_id       INT;
